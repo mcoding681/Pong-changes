@@ -67,25 +67,20 @@
         const paddleHeight = 100;
         const paddleSpeed = 5;
         
-        // Ball objects
-        let balls = [
-            { x: 210, y: 210, dx: 3, dy: 2 },
-            { x: 210, y: 210, dx: -3, dy: -2 }
-        ];
+        // Single ball object
+        let ball = { x: 210, y: 210, dx: 2, dy: 1.5 };
         
         // Key states
         const keys = {};
         
         // Random value function
         function randomValue() {
-            return (3 + Math.random() * 2) * (Math.random() < 0.5 ? 1 : -1);
+            return (1.5 + Math.random() * 1) * (Math.random() < 0.5 ? 1 : -1);
         }
         
-        // Initialize balls with random velocities
-        balls[0].dx = randomValue();
-        balls[0].dy = randomValue();
-        balls[1].dx = randomValue();
-        balls[1].dy = randomValue();
+        // Initialize ball with random velocity
+        ball.dx = randomValue();
+        ball.dy = randomValue();
         
         // Event listeners
         document.addEventListener('keydown', (e) => {
@@ -116,25 +111,15 @@
             } else if (keys['arrowdown'] && paddle2Y < canvas.height - paddleHeight) {
                 paddle2Y += paddleSpeed;
             } else {
-                // AI for player 2
-                let targetY = balls[0].y;
-                let minDistance = Math.abs(balls[0].y - (paddle2Y + paddleHeight / 2));
-                
-                // Find closest ball
-                for (let ball of balls) {
-                    let distance = Math.abs(ball.y - (paddle2Y + paddleHeight / 2));
-                    if (distance < minDistance) {
-                        minDistance = distance;
-                        targetY = ball.y;
-                    }
-                }
-                
-                // Move AI paddle towards target
+                // AI for player 2 - track the ball
+                let targetY = ball.y;
                 let paddleCenter = paddle2Y + paddleHeight / 2;
-                if (paddleCenter < targetY - 10) {
-                    paddle2Y += Math.min(paddleSpeed - 1, targetY - paddleCenter);
-                } else if (paddleCenter > targetY + 10) {
-                    paddle2Y -= Math.min(paddleSpeed - 1, paddleCenter - targetY);
+                
+                // Move AI paddle towards ball (with some lag for fair gameplay)
+                if (paddleCenter < targetY - 15) {
+                    paddle2Y += Math.min(paddleSpeed - 2, targetY - paddleCenter);
+                } else if (paddleCenter > targetY + 15) {
+                    paddle2Y -= Math.min(paddleSpeed - 2, paddleCenter - targetY);
                 }
                 
                 // Keep AI paddle in bounds
@@ -142,38 +127,36 @@
             }
         }
         
-        // Move balls
-        function moveBalls() {
-            for (let ball of balls) {
-                ball.x += ball.dx;
-                ball.y += ball.dy;
-                
-                // Bounce off top and bottom walls
-                if (ball.y <= 5 || ball.y >= canvas.height - 5) {
-                    ball.dy = -ball.dy;
-                }
-                
-                // Check paddle collisions
-                // Left paddle
-                if (ball.x <= 15 && ball.x >= 5 && 
-                    ball.y >= paddle1Y - 5 && ball.y <= paddle1Y + paddleHeight + 5) {
-                    ball.dx = Math.abs(ball.dx);
-                }
-                
-                // Right paddle
-                if (ball.x >= canvas.width - 15 && ball.x <= canvas.width - 5 && 
-                    ball.y >= paddle2Y - 5 && ball.y <= paddle2Y + paddleHeight + 5) {
-                    ball.dx = -Math.abs(ball.dx);
-                }
-                
-                // Score and reset ball
-                if (ball.x < 0) {
-                    score2++;
-                    resetBall(ball);
-                } else if (ball.x > canvas.width) {
-                    score1++;
-                    resetBall(ball);
-                }
+        // Move ball
+        function moveBall() {
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+            
+            // Bounce off top and bottom walls
+            if (ball.y <= 5 || ball.y >= canvas.height - 5) {
+                ball.dy = -ball.dy;
+            }
+            
+            // Check paddle collisions
+            // Left paddle
+            if (ball.x <= 15 && ball.x >= 5 && 
+                ball.y >= paddle1Y - 5 && ball.y <= paddle1Y + paddleHeight + 5) {
+                ball.dx = Math.abs(ball.dx);
+            }
+            
+            // Right paddle
+            if (ball.x >= canvas.width - 15 && ball.x <= canvas.width - 5 && 
+                ball.y >= paddle2Y - 5 && ball.y <= paddle2Y + paddleHeight + 5) {
+                ball.dx = -Math.abs(ball.dx);
+            }
+            
+            // Score and reset ball
+            if (ball.x < 0) {
+                score2++;
+                resetBall();
+            } else if (ball.x > canvas.width) {
+                score1++;
+                resetBall();
             }
             
             // Update score display
@@ -182,7 +165,7 @@
         }
         
         // Reset ball to center with random velocity
-        function resetBall(ball) {
+        function resetBall() {
             ball.x = canvas.width / 2;
             ball.y = canvas.height / 2;
             ball.dx = randomValue();
@@ -211,19 +194,17 @@
             ctx.stroke();
             ctx.setLineDash([]);
             
-            // Draw balls
-            for (let ball of balls) {
-                ctx.beginPath();
-                ctx.arc(ball.x, ball.y, 5, 0, Math.PI * 2);
-                ctx.fill();
-            }
+            // Draw ball
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, 5, 0, Math.PI * 2);
+            ctx.fill();
         }
         
         // Game loop
         function gameLoop() {
             if (gameRunning) {
                 movePaddles();
-                moveBalls();
+                moveBall();
             }
             draw();
             requestAnimationFrame(gameLoop);

@@ -2,8 +2,7 @@ from random import choice, random
 from turtle import *
 from freegames import vector
 
-# Change background and drawing colors
-bgcolor('#001F3F')  # Set background color to dark blue
+# Set drawing color
 color('#FFDC00')  # Set drawing color to light yellow
 
 state = {1: 0, 2: 0}
@@ -176,7 +175,10 @@ def on_key_release(player, key):
 
 
 # Set up the game window
-setup(420, 420, 370, 0)  # Set up the game window size and position
+screen = Screen()
+screen.setup(width=420, height=420)  # Set up the game window size
+screen.bgcolor('#001F3F')  # Set background color to dark blue
+screen.title("Pong Game")
 hideturtle()  # Hide the turtle icon
 tracer(False)  # Disable screen updates
 listen()  # Listen for events
@@ -201,7 +203,8 @@ onkeyrelease(lambda: on_key_release(2, 'Up'),
 onkeyrelease(lambda: on_key_release(2, 'Down'),
              'Down')  # Player 2 stops moving down
 
+ai_move()  # Start AI movement
 draw_paddle_2()  # Start drawing the paddle on the right side
 draw()  # Start the game loop
 move_continuous()  # Start the continuous movement
-done()  # Finish the game
+screen.mainloop()  # Keep the game window open and responsive

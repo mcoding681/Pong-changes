@@ -101,29 +101,46 @@ def draw():
   if y < -200 or y > 200:
     aim.y = -aim.y
 
-  if x < -185 or x > 185:
-    aim.x = -aim.x
+  # Ball 1 - reset to center if it goes out of bounds horizontally
+  if x < -210:
+    ball.x = 0
+    ball.y = 0
+    aim.x = value()
+    aim.y = value()
+  elif x > 210:
+    ball.x = 0
+    ball.y = 0
+    aim.x = value()
+    aim.y = value()
 
   # Ball 2 bouncing off walls
   if y2 < -200 or y2 > 200:
     aim2.y = -aim2.y
 
-  if x2 < -185 or x2 > 185:
-    aim2.x = -aim2.x
+  # Ball 2 - reset to center if it goes out of bounds horizontally
+  if x2 < -210:
+    ball2.x = 0
+    ball2.y = 0
+    aim2.x = value()
+    aim2.y = value()
+  elif x2 > 210:
+    ball2.x = 0
+    ball2.y = 0
+    aim2.x = value()
+    aim2.y = value()
 
   # Ball 1 bouncing off paddles
   if -200 < x < -190 and state[1] - 50 < y < state[1] + 50:
     aim.x = -aim.x
-
-  # Ball 2 bouncing off paddles
   if 190 < x < 200 and state[2] - 50 < y < state[2] + 50:
     aim.x = -aim.x
 
-  # AI-controlled player movement towards the balls
-  if aim2.y < 0:
-    move(2, aim2.y * 1.1)
+  # Ball 2 bouncing off paddles
+  if -200 < x2 < -190 and state[1] - 50 < y2 < state[1] + 50:
+    aim2.x = -aim2.x
+  if 190 < x2 < 200 and state[2] - 50 < y2 < state[2] + 50:
+    aim2.x = -aim2.x
 
-  ontimer(ai_move, FRAME_RATE)  # Update AI paddle movement
   ontimer(draw, FRAME_RATE)  # Update game state every FRAME_RATE milliseconds
 
 
@@ -139,9 +156,9 @@ def move_continuous():
   elif key_pressed[1] == 's':
     move(1, -CONTINUOUS_MOVE_INCREMENT)
 
-  if key_pressed[2] == 'w':
+  if key_pressed[2] == 'Up':
     move(2, CONTINUOUS_MOVE_INCREMENT)
-  elif key_pressed[2] == 's':
+  elif key_pressed[2] == 'Down':
     move(2, -CONTINUOUS_MOVE_INCREMENT)
 
   ontimer(move_continuous,
@@ -173,6 +190,16 @@ onkeyrelease(lambda: on_key_release(1, 'w'),
              'w')  # Player 1 stops moving up with 'w' key release
 onkeyrelease(lambda: on_key_release(1, 's'),
              's')  # Player 1 stops moving down with 's' key release
+
+# Optional player 2 controls (if you want 2-player mode instead of AI)
+onkeypress(lambda: on_key_press(2, 'Up'),
+           'Up')  # Player 2 moves up with arrow up key
+onkeypress(lambda: on_key_press(2, 'Down'),
+           'Down')  # Player 2 moves down with arrow down key
+onkeyrelease(lambda: on_key_release(2, 'Up'),
+             'Up')  # Player 2 stops moving up
+onkeyrelease(lambda: on_key_release(2, 'Down'),
+             'Down')  # Player 2 stops moving down
 
 draw_paddle_2()  # Start drawing the paddle on the right side
 draw()  # Start the game loop
